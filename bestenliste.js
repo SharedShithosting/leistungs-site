@@ -3,10 +3,13 @@
 const BESTENLISTE_PLAETZE = 10;
 
 function rankLokale(leistungstage) {
-    // A Lokal we went to more than once carries the same rating on every entry.
+    // A Lokal we went to more than once carries its rating on every entry. Should
+    // one of them be out of date, it is the one with fewer Stimmen.
     const lokale = new Map();
     for (const {title, rating} of leistungstage) {
-        if (rating) lokale.set(title, {title, ...rating});
+        if (rating && rating.count > (lokale.get(title)?.count ?? 0)) {
+            lokale.set(title, {title, ...rating});
+        }
     }
     return [...lokale.values()]
         .sort((a, b) => b.average - a.average || b.count - a.count || a.title.localeCompare(b.title, "de"))

@@ -30,9 +30,12 @@ class Leistungstag {
     date;
     position;
     type;
+    // {average, count}, or null when nobody has rated the Lokal yet
+    rating;
 
-    constructor(title, position, date) {
+    constructor(title, position, date, rating = null) {
         this.position = position;
+        this.rating = rating;
         this.date = date;
         this.type = LeistungsTypen.LEISTUNGSTAG;
         this.title = title;
@@ -55,23 +58,42 @@ const zoom = 13;
 const lat = 48.304918;
 const lng = 14.289177;
 
-async function getLeistungstage() {
+// Leistungsbot writes the rating of the Lokal into the description of every
+// calendar entry, e.g. "Bewertung: 4.25/5 (3 Stimmen)". The spelling is agreed
+// on with CalendarSync.description in leistungsbot/leistungs_calendar.py.
+const BEWERTUNG = /^Bewertung: (\d(?:\.\d+)?)\/5 \((\d+) /m;
+
+function parseRating(description) {
+    const match = BEWERTUNG.exec(description ?? "");
+    return match ? {average: parseFloat(match[1]), count: parseInt(match[2], 10)} : null;
+}
+
+async function fetchLeistungstage() {
     const data = await fetch('https://ics.leistungstag.beer?locationAsCoords=true')
-        .then(async response => ICAL.parse(await response.text()))
+        .then(async response => {
+            if (!response.ok) throw new Error(`calendar feed answered ${response.status}`)
+            return ICAL.parse(await response.text())
+        })
     const vCalendar = new ICAL.Component(data);
     return vCalendar.getAllSubcomponents("vevent").map(event => {
         // The proxy drops LOCATION for venues it has not geocoded yet, so an
         // event without usable coordinates is expected rather than an error.
-        let location = event.getFirstPropertyValue("location")
-        if (!location) return null
-
+        let location = event.getFirstPropertyValue("location") ?? ""
         let [lat, lng] = location.split(" ").map(value => parseFloat(value))
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null
+        let position = Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : null
 
         let name = event.getFirstPropertyValue("summary")
         let date = event.getFirstPropertyValue("dtstart").toJSDate()
-        return new Leistungstag(name, [lat, lng], date)
-    }).filter(leistungstag => leistungstag !== null);
+        let rating = parseRating(event.getFirstPropertyValue("description"))
+        return new Leistungstag(name, position, date, rating)
+    });
+}
+
+// The map and the Bestenliste show the same feed, so it is only fetched once.
+let leistungstagePromise;
+function getLeistungstage() {
+    leistungstagePromise ??= fetchLeistungstage();
+    return leistungstagePromise;
 }
 
 async function initMap() {
@@ -83,7 +105,7 @@ async function initMap() {
       style: L.maptiler.MapStyle.BASIC_V2, //optional
     }).addTo(map);
 
-    var leistungstage = await getLeistungstage()
+    const leistungstage = (await getLeistungstage()).filter(leistungstag => leistungstag.position)
     // Create the markers.
     const LeafIcon = L.Icon.extend({
         options: {

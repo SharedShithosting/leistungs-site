@@ -43,6 +43,7 @@
 				<li><a href="#beitreten">Beitreten</a></li>
 				<li><a href="#kalender">Kalender</a></li>
 				<li><a href="#leistungskarte">Karte</a></li>
+				<li><a href="#bestenliste">Bestenliste</a></li>
 				<li><a href="#ueber">Hilfe</a></li>
 				<li><a href="#statuten">Statuten</a></li>
 				<li><a href="#kontakt">Kontakt</a></li>
@@ -104,6 +105,21 @@
 			<div id="map" style="height: 50vh;"></div>
 			<script src="assets/js/ical.js"></script>
 			<script src="map.js"></script>
+		</article>
+		<!-- best rated -->
+		<article id="bestenliste">
+			<h2 class="major">Bestenliste</h2>
+			<p>Die am besten bewerteten Lokale, in denen wir schon waren. Bewertet wird nach dem Leistungstag mit /rate_location beim Leistungsbot.</p>
+			<p id="bestenliste-status">Die Bewertungen werden geladen ...</p>
+			<div class="table-wrapper" id="bestenliste-tabelle" hidden>
+				<table>
+					<thead>
+						<tr><th>Platz</th><th>Lokal</th><th>Bewertung</th><th>Stimmen</th></tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</div>
+			<script src="bestenliste.js"></script>
 		</article>
 		<!-- About -->
 		<article id="ueber">

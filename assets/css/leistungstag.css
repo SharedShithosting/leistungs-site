@@ -18,3 +18,41 @@
     filter: invert(1) hue-rotate(180deg);
     border-radius: 4px;
 }
+/* The navigation has more entries than the template planned for. Between a
+   phone, where they are stacked, and a wide screen it becomes two rows of four
+   instead of running off both sides. */
+@media screen and (min-width: 481px) and (max-width: 1120px) {
+    #header nav ul {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    #header nav ul li:nth-child(n + 5) {
+        border-top: solid 1px #ffffff;
+    }
+
+    #header nav ul li:nth-child(4n + 1) {
+        border-left: 0;
+    }
+
+    #header nav ul li a {
+        min-width: 0;
+        padding: 0 0.75rem;
+    }
+
+    /* the line down the middle, which now is a border of its own */
+    #header nav.use-middle:after {
+        display: none;
+    }
+
+    #header nav.use-middle ul li:nth-child(4n + 3) {
+        border-left: solid 1px #ffffff;
+    }
+}
+
+@media screen and (min-width: 481px) and (max-width: 640px) {
+    #header nav ul li a {
+        padding: 0 0.5rem;
+        letter-spacing: 0.1rem;
+    }
+}
